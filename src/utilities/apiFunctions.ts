@@ -98,14 +98,22 @@ export const triggerPayroll = async ({
 };
 
 export const fetchTransactions = async ({
+  month = "",
   page = 1,
   per_page = 5,
-  month = "",
+  payments_page = 1,
+  payments_per_page = per_page,
 }: FetchTransactionsParams = {}) => {
-  const url = month
-    ? `/payments?month=${month}&page=${page}&per_page=${per_page}`
-    : `/payments?page=${page}&per_page=${per_page}`;
-  const res = await api.get(url);
+  const params = new URLSearchParams({
+    page: String(page),
+    per_page: String(per_page),
+    payments_page: String(payments_page),
+    payments_per_page: String(payments_per_page),
+  });
+  if (month) {
+    params.set("month", month);
+  }
+  const res = await api.get(`/payments?${params.toString()}`);
   return res.data;
 };
 

@@ -213,6 +213,8 @@ export interface UpdatePayingStatusPayload {
 }
 
 export interface FetchTransactionsParams {
+  payments_page?: number;
+  payments_per_page?: number;
   page?: number;
   per_page?: number;
   month?: string;

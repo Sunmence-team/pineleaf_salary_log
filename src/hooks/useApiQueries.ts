@@ -1,4 +1,9 @@
-import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import {
+  keepPreviousData,
+  useMutation,
+  useQuery,
+  useQueryClient,
+} from "@tanstack/react-query";
 import {
   Login,
   refreshUser,
@@ -218,8 +223,11 @@ export const useTransactionsQuery = (params: FetchTransactionsParams) => {
       params.month || "",
       params.page || 1,
       params.per_page || 5,
+      params.payments_page || 1,
+      params.payments_per_page || params.per_page || 5,
     ],
     queryFn: () => fetchTransactions(params),
+    placeholderData: keepPreviousData,
   });
 };
 
