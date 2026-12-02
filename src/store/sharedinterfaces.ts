@@ -44,6 +44,14 @@ export interface groupTransactionProps {
   total_amount: number;
   count: number;
   payments: transactionsProps[];
+  payments_pagination: {
+    current_page: number;
+    per_page: number;
+    total: number;
+    last_page: number;
+    from: number;
+    to: number;
+  };
 }
 
 export interface userProviderProps {

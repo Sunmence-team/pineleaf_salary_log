@@ -23,6 +23,8 @@ interface AllCotransactionsProps {
 const AllTransactions: React.FC<AllCotransactionsProps> = ({ isRecent }) => {
   const [selectedMonth, setSelectedMonth] = useState("");
   const [currentPageFromApi, setCurrentPageFromApi] = useState(1);
+  const [currentAvailableTransactionPage, setCurrentAvailableTransactionPage] =
+    useState(1);
 
   const apiItemsPerPage = 10;
 
@@ -33,7 +35,10 @@ const AllTransactions: React.FC<AllCotransactionsProps> = ({ isRecent }) => {
     month: selectedMonth === "all" ? "" : selectedMonth,
   });
 
-  const transactions: groupTransactionProps[] = useMemo(() => data?.data ?? [], [data]);
+  const transactions: groupTransactionProps[] = useMemo(
+    () => data?.data ?? [],
+    [data],
+  );
   const totalApiPages = useMemo(() => data?.pagination?.last_page ?? 1, [data]);
 
   useEffect(() => {
@@ -50,9 +55,25 @@ const AllTransactions: React.FC<AllCotransactionsProps> = ({ isRecent }) => {
   const [availableTransaction, setAvailableTransaction] = useState<{
     status: boolean;
     transactions: transactionsProps[];
+    paginationItems: {
+      current_page: number;
+      per_page: number;
+      total: number;
+      last_page: number;
+      from: number;
+      to: number;
+    };
   }>({
     status: false,
     transactions: [],
+    paginationItems: {
+      current_page: 1,
+      per_page: 10,
+      total: 0,
+      last_page: 0,
+      from: 1,
+      to: 10,
+    },
   });
 
   const convertToCSV = (data: Record<string, unknown>[]) => {
@@ -62,12 +83,15 @@ const AllTransactions: React.FC<AllCotransactionsProps> = ({ isRecent }) => {
     const rows = data.map((obj) =>
       Object.values(obj)
         .map((value) => `"${value}"`)
-        .join(",")
+        .join(","),
     );
     return [headers, ...rows].join("\n");
   };
 
-  const downloadCSV = (data: Record<string, unknown>[], fileName = "transactions.csv") => {
+  const downloadCSV = (
+    data: Record<string, unknown>[],
+    fileName = "transactions.csv",
+  ) => {
     const csv = convertToCSV(data);
     const blob = new Blob([csv], { type: "text/csv" });
     const url = URL.createObjectURL(blob);
@@ -79,11 +103,8 @@ const AllTransactions: React.FC<AllCotransactionsProps> = ({ isRecent }) => {
     URL.revokeObjectURL(url);
   };
 
-
   return (
-    <div
-      className={`flex flex-col gap-8 ${isRecent ? "p-0" : "px-4 lg:px-6"}`}
-    >
+    <div className={`flex flex-col gap-8 ${isRecent ? "p-0" : "px-4 lg:px-6"}`}>
       <div className="overflow-x-auto rounded-lg no-scrollbar w-full lg:p-0 pe-4">
         {!isRecent ? (
           <div className="flex items-center justify-end mb-6">
@@ -149,6 +170,7 @@ const AllTransactions: React.FC<AllCotransactionsProps> = ({ isRecent }) => {
                           setAvailableTransaction({
                             status: !availableTransaction.status,
                             transactions: t.payments,
+                            paginationItems: t.payments_pagination,
                           })
                         }
                       >
@@ -159,22 +181,24 @@ const AllTransactions: React.FC<AllCotransactionsProps> = ({ isRecent }) => {
                         onClick={() => {
                           if (!t.payments?.length) {
                             toast.error(
-                              "No transactions available for this month"
+                              "No transactions available for this month",
                             );
                             return;
                           }
                           const loading = toast.loading("Exporting as CSV");
 
-                          const formatted = t.payments.map((item: transactionsProps) => ({
-                            EmployeeName:
-                              item.employer_details?.full_name || "-",
-                            Amount: item.amount,
-                            Reference:
-                              item.employer_details?.recipient_code || "-",
-                            Status: item.status,
-                            PaymentDate:
-                              formatISODateToCustom(item.created_at) || "-",
-                          }));
+                          const formatted = t.payments.map(
+                            (item: transactionsProps) => ({
+                              EmployeeName:
+                                item.employer_details?.full_name || "-",
+                              Amount: item.amount,
+                              Reference:
+                                item.employer_details?.recipient_code || "-",
+                              Status: item.status,
+                              PaymentDate:
+                                formatISODateToCustom(item.created_at) || "-",
+                            }),
+                          );
 
                           downloadCSV(formatted, `${t.month}-transactions.csv`);
                           toast.dismiss(loading);
@@ -223,7 +247,7 @@ const AllTransactions: React.FC<AllCotransactionsProps> = ({ isRecent }) => {
                               <td className="p-4 text-xs whitespace-nowrap font-medium">
                                 N
                                 {formatterUtility(
-                                  Number(t.amount.toLocaleString())
+                                  Number(t.amount.toLocaleString()),
                                 ) || "-"}
                               </td>
                               <td className="p-4 text-xs whitespace-nowrap font-medium">
@@ -248,9 +272,13 @@ const AllTransactions: React.FC<AllCotransactionsProps> = ({ isRecent }) => {
                           >
                             <td className="text-center p-4" colSpan={8}>
                               <PaginationControls
-                                currentPage={currentPageFromApi}
-                                totalPages={totalApiPages}
-                                setCurrentPage={setCurrentPageFromApi}
+                                currentPage={currentAvailableTransactionPage}
+                                totalPages={
+                                  availableTransaction.paginationItems.total
+                                }
+                                setCurrentPage={
+                                  setCurrentAvailableTransactionPage
+                                }
                               />
                             </td>
                           </tr>
@@ -262,6 +290,13 @@ const AllTransactions: React.FC<AllCotransactionsProps> = ({ isRecent }) => {
               </>
             ))
           )}
+          <div className={"mt-2 flex items-center justify-center"}>
+            <PaginationControls
+              currentPage={currentPageFromApi}
+              totalPages={totalApiPages}
+              setCurrentPage={setCurrentPageFromApi}
+            />
+          </div>
         </div>
       </div>
     </div>
