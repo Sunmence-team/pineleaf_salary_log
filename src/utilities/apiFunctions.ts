@@ -81,15 +81,18 @@ export const triggerPayroll = async ({
   code,
   payroll_type,
   branch,
+  month,
 }: {
   code: string;
   payroll_type: string;
   branch?: string;
+  month?: string;
 }) => {
   const res = await api.post("/trigger-payroll", {
     code,
     payroll_type,
-    branch
+    branch,
+    month,
   });
   return res.data;
 };

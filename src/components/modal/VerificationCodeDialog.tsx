@@ -26,7 +26,7 @@ const VerificationCodeDialog = ({
 
   const handleInputChange = (
     e: React.ChangeEvent<HTMLInputElement>,
-    index: number
+    index: number,
   ) => {
     const value = e.target.value;
     const target = e.target as HTMLInputElement;
@@ -73,11 +73,12 @@ const VerificationCodeDialog = ({
 
   const handleKeyDown = (
     e: React.KeyboardEvent<HTMLInputElement>,
-    index: number
+    index: number,
   ) => {
     if (e.key === "Backspace") {
       if (!code[index] && index > 0) {
-        const prev = (e.target as HTMLInputElement).previousElementSibling as HTMLInputElement | null;
+        const prev = (e.target as HTMLInputElement)
+          .previousElementSibling as HTMLInputElement | null;
         prev?.focus();
       }
     }
@@ -87,7 +88,7 @@ const VerificationCodeDialog = ({
 
   const handleSubmit = () => {
     const finalCode = code.replace(/ /g, "");
-    console.log(finalCode);
+    // console.log(finalCode);
     if (finalCode.length === 6) {
       onConfirm(finalCode);
     }

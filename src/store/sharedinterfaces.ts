@@ -193,6 +193,12 @@ export interface PaymentTypeSelectorModalProps {
   onConfirm: (otherValues: { payroll_type: string; branch?: string }) => void;
 }
 
+export interface PastMonthSelectorModalProps {
+  isOpen: boolean;
+  onCancel: () => void;
+  onConfirm: (month: string) => void;
+}
+
 export interface UpdatePayingStatusPayload {
   ids: (number | string)[];
   paying: 0 | 1;

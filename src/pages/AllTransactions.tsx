@@ -9,6 +9,7 @@ import {
   formatISODateToCustom,
   formatMonthYear,
   formatterUtility,
+  getMonthsBackward,
 } from "../utilities/FormatterUtility";
 import { CgSpinner } from "react-icons/cg";
 import { Link } from "react-router-dom";
@@ -77,27 +78,6 @@ const AllTransactions: React.FC<AllCotransactionsProps> = ({ isRecent }) => {
     link.click();
     URL.revokeObjectURL(url);
   };
-
-  function getMonthsBackward(count = 24) {
-    const result = [];
-    const date = new Date();
-
-    for (let i = 0; i < count; i++) {
-      const year = date.getFullYear();
-      const monthNumber = date.getMonth() + 1;
-      const monthName = date.toLocaleString("default", { month: "long" });
-
-      result.push({
-        month: monthName,
-        number: monthNumber,
-        year,
-      });
-
-      date.setMonth(date.getMonth() - 1);
-    }
-
-    return result;
-  }
 
 
   return (

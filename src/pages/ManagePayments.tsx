@@ -17,6 +17,7 @@ import {
 } from "../hooks/useApiQueries";
 import { getErrorMessage } from "../utilities/api";
 import PaymentTypeSelectorModal from "../components/modal/PaymentTypeSelectorModal";
+import PastMonthSelectorModal from "../components/modal/PastMonthSelectorModal";
 
 const branches = [
   "HQ - Onitsha",
@@ -50,6 +51,8 @@ const ManagePayments: React.FC = () => {
   const [options, setOptions] = useState<number[]>([]);
 
   const [showConfirmModal, setShowConfirmModal] = useState<boolean>(false);
+  const [payingPastMonth, setPayingPastMonth] = useState(false);
+  const [showPastMonthModal, setShowPastMonthModal] = useState<boolean>(false);
   const [showInitiateModal, setShowInitiateModal] = useState<boolean>(false);
   const [showUpdateConfirmModal, setShowUpdateConfirmModal] =
     useState<boolean>(false);
@@ -61,7 +64,8 @@ const ManagePayments: React.FC = () => {
   const [otherPaymentField, setOtherPaymentField] = useState<{
     payroll_type: string;
     branch?: string;
-  }>();
+    month?: string;
+  }>({ payroll_type: "", branch: undefined, month: undefined });
   // Debounce search query
   useEffect(() => {
     const handler = setTimeout(() => {
@@ -123,12 +127,14 @@ const ManagePayments: React.FC = () => {
       setShowConfirmModal(false);
       return;
     }
-
     triggerPayrollMutation.mutate(
       {
         code,
         payroll_type: otherPaymentField?.payroll_type || "",
         branch: otherPaymentField?.branch,
+        ...(otherPaymentField.month
+          ? { month: otherPaymentField.month }
+          : null),
       },
       {
         onSuccess: () => {
@@ -206,6 +212,22 @@ const ManagePayments: React.FC = () => {
         <h2 className="text-lg font-semibold">Process Staff Payment</h2>
 
         <div className="flex items-center gap-2">
+          <button
+            onClick={() => {
+              openConfirm();
+              setPayingPastMonth(true);
+            }}
+            disabled={
+              isLoading ||
+              employees.length === 0 ||
+              triggerPayrollMutation.isPending
+            }
+            className="flex items-center gap-2 px-4 py-2 cursor-pointer rounded-lg bg-/10 border border-pryClr text-pryClr hover:opacity-95 disabled:opacity-50 transition"
+            title="Initialize payment for all employees"
+          >
+            <span>Pay past month</span>
+          </button>
+
           <button
             onClick={openConfirm}
             disabled={
@@ -523,8 +545,25 @@ const ManagePayments: React.FC = () => {
         }}
         onConfirm={(otherValues: { payroll_type: string; branch?: string }) => {
           setShowConfirmModal(false);
-          setShowInitiateModal(true);
           setOtherPaymentField(otherValues);
+          if (payingPastMonth) {
+            setShowPastMonthModal(true);
+          } else {
+            setShowInitiateModal(true);
+          }
+        }}
+      />
+
+      <PastMonthSelectorModal
+        isOpen={showPastMonthModal}
+        onCancel={() => {
+          setPayingPastMonth(false);
+          setShowPastMonthModal(false);
+        }}
+        onConfirm={(month: string) => {
+          setShowConfirmModal(false);
+          setOtherPaymentField((prev) => ({ ...prev, month }));
+          setShowInitiateModal(true);
         }}
       />
 
